@@ -122,7 +122,8 @@ def merge_profile_data(csv_rows, new_rows):
         for i in range(48):
             v_new = nrow[2+i]
             v_old = orow[2+i]
-            if str(v_new).strip() != "":
+            # Only overwrite if v_new is a real measured value (not empty and not NaN placeholder)
+            if str(v_new).strip() not in ("", "NaN"):
                 merged.append(v_new)
             else:
                 merged.append(v_old)
@@ -138,8 +139,11 @@ def is_csv_complete(csv_rows, target_date: datetime.date):
     if target_date < now.date():
         expected_intervals = 48
     else:
-        expected_intervals = now.hour * 2 + (now.minute // 30)
-        
+        # +1: the interval that STARTED at the current half-hour mark already has meter data.
+        # Without +1, at exactly 14:00 the code would only check slots 0-27 and miss index 28.
+        current_slot = now.hour * 2 + (now.minute // 30)
+        expected_intervals = min(current_slot + 1, 49)
+
     if expected_intervals <= 0:
         return True
         

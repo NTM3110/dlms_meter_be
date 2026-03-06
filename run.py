@@ -100,8 +100,10 @@ def start_server() -> int:
         return 1
 
     cmd = Cmd(
-        uvicorn=("uvicorn", "main:app", "--host", host, "--port", str(port), "--reload"),
+        uvicorn=(sys.executable, "-m", "uvicorn", "main:app", "--host", host, "--port", str(port), "--reload"),
         celery=(
+            sys.executable,
+            "-m",
             "celery",
             "-A",
             "service.tasks.celery_app",
@@ -111,6 +113,8 @@ def start_server() -> int:
             "--concurrency=1"
         ),
         celery_beat=(
+            sys.executable,
+            "-m",
             "celery",
             "-A",
             "service.tasks.celery_app",
@@ -118,6 +122,7 @@ def start_server() -> int:
             "--loglevel=INFO"
         ),
     )
+
 
     uvicorn_p = _start(cmd.uvicorn, env)
 
